@@ -191,6 +191,18 @@ class ApiTests(unittest.TestCase):
         response = client.get('/api/health', headers={'Origin': 'http://localhost:9090'})
         self.assertNotIn('Access-Control-Allow-Origin', response.headers)
 
+    def test_cors_supports_explicit_ipv6_loopback_origins(self):
+        configured = 'http://[0:0:0:0:0:0:0:1]:80/, http://[::1]:3000'
+        with patch.dict(os.environ, {'CORS_ORIGINS': configured}):
+            client = index.create_app({'TESTING': True}).test_client()
+        for origin in ('http://[::1]', 'http://[::1]:3000'):
+            with self.subTest(origin=origin):
+                response = client.get('/api/health', headers={'Origin': origin})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), origin)
+        response = client.get('/api/health', headers={'Origin': 'http://[::1]:4000'})
+        self.assertNotIn('Access-Control-Allow-Origin', response.headers)
+
     def test_empty_cors_configuration_allows_same_origin_only(self):
         with patch.dict(os.environ, {'CORS_ORIGINS': ''}):
             client = index.create_app({'TESTING': True}).test_client()
