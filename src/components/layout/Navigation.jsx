@@ -24,6 +24,19 @@ const Navigation = ({ isOpen, onToggle }) => {
     return () => document.removeEventListener('keydown', onKey)
   }, [isOpen, onToggle])
 
+  // The sidebar is permanent from lg up, so an open mobile drawer (and its Tab trap)
+  // must end when the viewport grows past that breakpoint
+  useEffect(() => {
+    if (!isOpen || typeof window.matchMedia !== 'function') return undefined
+    const media = window.matchMedia('(min-width: 1024px)')
+    const closeOnDesktop = () => {
+      if (media.matches) onToggle(false)
+    }
+    closeOnDesktop()
+    media.addEventListener('change', closeOnDesktop)
+    return () => media.removeEventListener('change', closeOnDesktop)
+  }, [isOpen, onToggle])
+
   const navItems = [
     {
       name: 'Algorithms',
