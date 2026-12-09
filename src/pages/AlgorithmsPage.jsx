@@ -46,9 +46,13 @@ const AlgorithmsPage = () => {
       }))
     } catch (error) {
       if (controller.signal.aborted) return
-      // Keep the offline demo available, but never mask an API rejection as success.
-      const result = error.response
-        ? { success: false, error: `The API request failed (${error.response.status}). Please try again.` }
+      const response = error.response
+      // A static host can return an HTML page when a same-origin API does not exist.
+      const missingStaticApi = import.meta.env.PROD && api.defaults?.baseURL === ''
+        && (response?.status === 404 || response?.status === 405)
+        && /^text\/html(?:\s*;|$)/i.test(response.headers?.['content-type'] ?? '')
+      const result = response && !missingStaticApi
+        ? { success: false, error: `The API request failed (${response.status}). Please try again.` }
         : { ...getMockResponse(name), isRealData: false, isMockData: true, offline: true }
       setTestResults(prev => ({ ...prev, [name]: result }))
     } finally {

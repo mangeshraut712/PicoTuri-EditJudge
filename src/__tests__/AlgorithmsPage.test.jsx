@@ -4,7 +4,7 @@ import api from '../utils/api'
 import AlgorithmsPage from '../pages/AlgorithmsPage'
 import { algorithmEndpoints, algorithmResults } from './algorithmFixtures'
 
-vi.mock('../utils/api', () => ({ __esModule: true, default: { post: vi.fn() } }))
+vi.mock('../utils/api', () => ({ __esModule: true, default: { post: vi.fn(), defaults: { baseURL: '' } } }))
 // The chart suite verifies rendering and numerical mappings separately.
 vi.mock('../components/algorithms/ChartVisualization', async () => ({
   ...await vi.importActual('../components/algorithms/ChartVisualization'),
@@ -14,7 +14,35 @@ vi.mock('../components/algorithms/ChartVisualization', async () => ({
 
 const card = name => within(screen.getByRole('heading', { name, exact: true }).parentElement)
 
-beforeEach(() => { api.post.mockReset() })
+beforeEach(() => {
+  api.post.mockReset()
+  api.defaults.baseURL = ''
+})
+afterEach(() => vi.unstubAllEnvs())
+
+test.each([404, 405])('labels HTML %i from static hosting as offline demo data', async status => {
+  vi.stubEnv('PROD', true)
+  api.post.mockRejectedValue({ response: { status, headers: { 'content-type': 'text/html; charset=UTF-8' } } })
+  render(<AlgorithmsPage />)
+  fireEvent.click(card('Quality Scorer').getByRole('button', { name: 'Test Now' }))
+  expect(await card('Quality Scorer').findByText('Demo data')).toBeInTheDocument()
+  expect(screen.getByText('Completed').previousSibling).toHaveTextContent('0')
+})
+
+test.each([
+  [404, 'application/json', true, ''],
+  [404, 'text/html', true, 'https://configured-api.example'],
+  [503, 'text/html', true, ''],
+  [404, 'text/html', false, '']
+])('keeps %i %s as an API failure in production=%s with origin %s', async (status, type, production, baseURL) => {
+  vi.stubEnv('PROD', production)
+  api.defaults.baseURL = baseURL
+  api.post.mockRejectedValue({ response: { status, headers: { 'content-type': type } } })
+  render(<AlgorithmsPage />)
+  fireEvent.click(card('Quality Scorer').getByRole('button', { name: 'Test Now' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent(`API request failed (${status})`)
+  expect(screen.queryByText('Demo data')).not.toBeInTheDocument()
+})
 
 test.each(Object.entries(algorithmEndpoints))('runs %s using its endpoint and displays the result', async (name, endpoint) => {
   api.post.mockResolvedValue({ data: algorithmResults[name] })
