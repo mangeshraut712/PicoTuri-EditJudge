@@ -3,7 +3,7 @@ import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, A
 import { connectionStatus, systemMetrics, unavailableMessage, usePerformanceMonitor } from './usePerformanceMonitor'
 
 const PerformanceDashboard = () => {
-  const { performanceData, realTimeData, isLive, setIsLive, systemStatus } = usePerformanceMonitor()
+  const { performanceData, realTimeData, isLive, toggleUpdates, systemStatus } = usePerformanceMonitor()
   const status = connectionStatus(isLive, systemStatus)
   const metrics = systemMetrics(performanceData)
   const offlineMessage = systemStatus === 'offline' ? unavailableMessage(performanceData, isLive) : null
@@ -86,7 +86,7 @@ const PerformanceDashboard = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setIsLive(previous => !previous)}
+                onClick={toggleUpdates}
                 aria-label={isLive ? 'Pause updates' : 'Resume updates'}
                 aria-pressed={isLive}
                 className={`px-4 py-2 rounded-lg font-medium transition-all ${
