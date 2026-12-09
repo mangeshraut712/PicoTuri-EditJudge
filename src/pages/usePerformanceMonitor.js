@@ -72,7 +72,12 @@ export function usePerformanceMonitor() {
     }
   }, [isLive])
 
-  return { performanceData, realTimeData, isLive, setIsLive, systemStatus }
+  const toggleUpdates = () => {
+    if (!isLive) setSystemStatus('connecting')
+    setIsLive(!isLive)
+  }
+
+  return { performanceData, realTimeData, isLive, toggleUpdates, systemStatus }
 }
 
 export function connectionStatus(isLive, systemStatus) {
