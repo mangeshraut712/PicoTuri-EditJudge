@@ -322,3 +322,13 @@ test('ignores the discarded effect request under React StrictMode', async () => 
   await act(async () => { staleRequest.resolve({ data: sample({ cpu_usage: 90 }) }) })
   expect(samples().map(point => point.cpu)).toEqual([30])
 })
+
+test('pausing a pending retry preserves the failed sample warning', async () => {
+  api.get.mockRejectedValueOnce(new Error('offline')).mockReturnValueOnce(deferred().promise)
+  render(<PerformanceDashboard />)
+  await settle()
+  fireEvent.click(screen.getByRole('button', { name: 'Pause updates' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Resume updates' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Pause updates' }))
+  expect(screen.getByRole('alert')).toHaveTextContent('Resume updates to retry.')
+})

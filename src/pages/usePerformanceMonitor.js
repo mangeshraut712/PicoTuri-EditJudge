@@ -73,7 +73,7 @@ export function usePerformanceMonitor() {
   }, [isLive])
 
   const toggleUpdates = () => {
-    if (!isLive) setSystemStatus('connecting')
+    if (!isLive && systemStatus !== 'offline') setSystemStatus('connecting')
     setIsLive(!isLive)
   }
 
