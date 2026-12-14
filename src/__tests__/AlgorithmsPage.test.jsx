@@ -143,3 +143,21 @@ test('keeps a request pending once and aborts it when the page unmounts', async 
   expect(signal.aborted).toBe(true)
   await act(async () => resolveRequest({ data: algorithmResults['Quality Scorer'] }))
 })
+
+
+test('shows a failed re-test inside the already open results dialog', async () => {
+  let rejectRetest
+  api.post
+    .mockResolvedValueOnce({ data: algorithmResults['Quality Scorer'] })
+    .mockImplementationOnce(() => new Promise((_, reject) => { rejectRetest = reject }))
+  render(<AlgorithmsPage />)
+  fireEvent.click(card('Quality Scorer').getByRole('button', { name: 'Test Now' }))
+  fireEvent.click(await card('Quality Scorer').findByRole('button', { name: 'Tested' }))
+  fireEvent.click(card('Quality Scorer').getByRole('button', { name: 'View Results' }))
+  const dialog = screen.getByRole('dialog', { name: 'Quality Scorer results' })
+  await act(async () => { rejectRetest({ response: { status: 500 } }) })
+  expect(within(dialog).getByRole('alert')).toHaveTextContent('API request failed (500)')
+  expect(within(dialog).queryByTestId('result-data')).not.toBeInTheDocument()
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close results' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})

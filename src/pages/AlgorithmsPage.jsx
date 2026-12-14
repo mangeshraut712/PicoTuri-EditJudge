@@ -410,7 +410,9 @@ const AlgorithmResultsModal = ({ algorithm, result, onClose }) => {
           {result.offline ? 'API unavailable. Showing demo data.' : 'Demo data supplied by the API.'} These values are illustrative, not measured algorithm results.
         </p>
       )}
-      <ChartVisualization algorithm={algorithm} result={result} />
+      {result.success
+        ? <ChartVisualization algorithm={algorithm} result={result} />
+        : <p role="alert" className="text-red-300">{result.error}</p>}
     </div>
   </dialog>
   )
