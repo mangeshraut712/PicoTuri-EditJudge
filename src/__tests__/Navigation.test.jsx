@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App'
 
@@ -66,6 +66,18 @@ test('closes the menu with Escape and keeps focus inside it', () => {
   expectClosed()
 })
 
+test('returns focus to the menu button when Escape closes the menu', () => {
+  renderApp()
+  openMenu()
+  const links = screen.getAllByRole('link')
+  links[links.length - 1].focus()
+  expect(links[links.length - 1]).toHaveFocus()
+
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expectClosed()
+  expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveFocus()
+})
+
 test('describes demo contents instead of a live backend status', () => {
   renderApp()
   expect(screen.getByText('Not a live health check.')).toBeInTheDocument()
@@ -84,4 +96,27 @@ test('closes when navigating to a page or clicking the home logo', () => {
   fireEvent.click(screen.getByRole('link', { name: /PicoTuri/ }))
   expect(screen.getByRole('heading', { name: 'Algorithms page' })).toBeInTheDocument()
   expectClosed()
+})
+
+test('closes the open drawer when the viewport grows to the desktop breakpoint', () => {
+  const realMatchMedia = window.matchMedia
+  const listeners = []
+  const media = {
+    matches: false,
+    addEventListener: (_type, listener) => listeners.push(listener),
+    removeEventListener: (_type, listener) => listeners.splice(listeners.indexOf(listener), 1),
+  }
+  window.matchMedia = vi.fn(() => media)
+  try {
+    renderApp()
+    openMenu()
+    expect(screen.getByRole('button', { name: 'Close navigation menu' })).toHaveAttribute('aria-expanded', 'true')
+
+    media.matches = true
+    act(() => listeners.forEach((listener) => listener()))
+
+    expectClosed()
+  } finally {
+    window.matchMedia = realMatchMedia
+  }
 })

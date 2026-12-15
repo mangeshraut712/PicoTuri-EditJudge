@@ -15,6 +15,8 @@ const Navigation = ({ isOpen, onToggle }) => {
       if (event.key === 'Escape') {
         if (event.defaultPrevented) return
         onToggle(false)
+        // The focused link is inside the sidebar that is about to become invisible.
+        toggleRef.current?.focus()
         return
       }
       trapTabKey(event, menu)
@@ -22,6 +24,19 @@ const Navigation = ({ isOpen, onToggle }) => {
     document.addEventListener('keydown', onKey)
     toggleRef.current?.focus()
     return () => document.removeEventListener('keydown', onKey)
+  }, [isOpen, onToggle])
+
+  // The sidebar is permanent from lg up, so an open mobile drawer (and its Tab trap)
+  // must end when the viewport grows past that breakpoint
+  useEffect(() => {
+    if (!isOpen || typeof window.matchMedia !== 'function') return undefined
+    const media = window.matchMedia('(min-width: 1024px)')
+    const closeOnDesktop = () => {
+      if (media.matches) onToggle(false)
+    }
+    closeOnDesktop()
+    media.addEventListener('change', closeOnDesktop)
+    return () => media.removeEventListener('change', closeOnDesktop)
   }, [isOpen, onToggle])
 
   const navItems = [

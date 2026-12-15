@@ -292,26 +292,30 @@ Unavailable performance data stays unavailable; the history includes only succes
 API samples. Offline algorithm examples are labeled as demo results and do not count
 as completed tests.
 
-### Docker Deployment
+### Local Docker preview (frontend only)
+
+In a fresh checkout, save the following as `Dockerfile`. This local preview
+serves the built UI and its offline demos; it does not run the Python API.
+Use the manual setup below if you need the backend.
+
 ```dockerfile
-# Example only. The frontend build needs the dev dependencies (Vite).
-FROM node:22-alpine AS frontend
+FROM node:22-alpine
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
-
-FROM python:3.12-slim AS backend
-WORKDIR /app
-COPY api/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY api/ .
-
-FROM nginx:alpine AS production
-COPY --from=frontend /app/dist /usr/share/nginx/html
-COPY --from=backend /app /app/api
+EXPOSE 4173
+CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0", "--port", "4173", "--strictPort"]
 ```
+
+```bash
+docker build -t picoturi-preview .
+docker run --rm -p 127.0.0.1:4173:4173 picoturi-preview
+```
+
+Open <http://127.0.0.1:4173/PicoTuri-EditJudge/>. This is a local preview,
+not a production server.
 
 ### Manual Deployment
 - Build frontend: `npm run build`
@@ -450,3 +454,7 @@ flowchart LR
 _High-level flow of the deployed web experience and supporting services._
 
 <!-- codex:project-diagram:end -->
+
+## Temporary page counts
+
+From 6 December 2026 at 16:30 UTC until 5 January 2027 at 16:30 UTC, the GitHub Pages site counts visible page loads. It sends only a fixed site code to Supabase, without cookies, referrer, page URL or app content. The database keeps daily totals. Hosting providers may process standard network metadata. Do Not Track and Global Privacy Control opt out.
