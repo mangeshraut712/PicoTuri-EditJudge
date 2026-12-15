@@ -35,10 +35,23 @@ test('labels the bibliography as sample data and does not link fabricated DOIs',
   expect(screen.getByText('No citation trend data is available for this sample bibliography.')).toBeInTheDocument()
 })
 
-test('expands and collapses publication details', () => {
+test('identifies each publication disclosure by title and reflects its expanded state', () => {
   render(<ResearchPage />)
-  fireEvent.click(screen.getAllByRole('button', { name: 'Read More' })[0])
-  fireEvent.click(screen.getByRole('button', { name: 'Show Less' }))
-  expect(screen.queryByRole('button', { name: 'Show Less' })).not.toBeInTheDocument()
-  expect(screen.getAllByRole('button', { name: 'Read More' })).toHaveLength(6)
+  const cards = publications()
+  const getTitle = card => card.querySelector('h3').textContent.trim()
+  for (const card of cards) {
+    const button = screen.getByRole('button', { name: `Read More: ${getTitle(card)}` })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).toHaveTextContent(/^Read More$/)
+  }
+
+  const title = getTitle(cards[1])
+  fireEvent.click(screen.getByRole('button', { name: `Read More: ${title}` }))
+  const expandedButton = screen.getByRole('button', { name: `Show Less: ${title}` })
+  expect(expandedButton).toHaveAttribute('aria-expanded', 'true')
+  expect(expandedButton).toHaveTextContent(/^Show Less$/)
+  expect(screen.getByRole('button', { name: `Read More: ${getTitle(cards[0])}` })).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getAllByRole('button', { name: /^Read More:/ })).toHaveLength(5)
+  fireEvent.click(expandedButton)
+  expect(screen.getByRole('button', { name: `Read More: ${title}` })).toHaveAttribute('aria-expanded', 'false')
 })

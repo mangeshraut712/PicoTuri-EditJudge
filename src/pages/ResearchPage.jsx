@@ -269,6 +269,7 @@ const ResearchPage = () => {
 const ResearchPaper = ({ paper, index }) => {
   const [expanded, setExpanded] = useState(false)
 
+  const disclosureLabel = expanded ? 'Show Less' : 'Read More'
   const summary = paper.abstract.length > 150 ? `${paper.abstract.slice(0, 150)}...` : paper.abstract
 
   return (
@@ -319,10 +320,11 @@ const ResearchPaper = ({ paper, index }) => {
         <button
           type="button"
           aria-expanded={expanded}
+          aria-label={`${disclosureLabel}: ${paper.title}`}
           onClick={() => setExpanded(!expanded)}
           className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
         >
-          {expanded ? 'Show Less' : 'Read More'}
+          {disclosureLabel}
         </button>
 
         <p className="text-sm text-gray-400">DOI {paper.doi}</p>
