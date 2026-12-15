@@ -7,7 +7,9 @@ import importlib
 import logging
 import os
 import random
+import re
 import time
+from ipaddress import IPv6Address
 from typing import Any
 from urllib.parse import urlparse
 
@@ -280,14 +282,21 @@ def normalize_origins(value: Any) -> list[str]:
     origins: list[str] = []
     for item in candidates:
         candidate = item.strip()
-        if not candidate or any(char in candidate for char in '*?[]()\\^$'):
+        if not candidate or any(char in candidate for char in '*?()\\^$'):
             continue
-        parsed = urlparse(candidate)
+        has_brackets = '[' in candidate or ']' in candidate
+        if has_brackets and not re.fullmatch(
+            r'https?://\[[0-9a-f:.]+\](?::[0-9]+)?/?', candidate, re.IGNORECASE
+        ):
+            continue
         try:
+            parsed = urlparse(candidate)
             hostname = parsed.hostname
             port = parsed.port
             if port is not None and not 1 <= port <= 65535:
                 continue
+            if has_brackets and hostname:
+                hostname = f'[{IPv6Address(hostname).compressed}]'
         except ValueError:
             continue
         if parsed.scheme not in {'http', 'https'} or not hostname:
@@ -328,9 +337,15 @@ def create_app(config=None):
         app.config.update(config)
     app.config['CORS_ORIGINS'] = normalize_origins(app.config['CORS_ORIGINS'])
 
+    # Flask-CORS reads square brackets as regex syntax. Keep bracketed
+    # IPv6 origins literal and require an exact match, including the port.
+    origins = [
+        re.compile(re.escape(origin) + r'\Z', re.IGNORECASE) if '[' in origin else origin
+        for origin in app.config['CORS_ORIGINS']
+    ]
     CORS(
         app,
-        resources={r'/api/.*': {'origins': app.config['CORS_ORIGINS']}},
+        resources={r'/api/.*': {'origins': origins}},
         methods=['GET', 'POST', 'OPTIONS'],
         allow_headers=['Content-Type'],
         supports_credentials=False,
