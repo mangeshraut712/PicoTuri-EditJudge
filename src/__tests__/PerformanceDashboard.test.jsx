@@ -136,6 +136,25 @@ test('pausing aborts in-flight updates and ignores their late responses after re
   expect(api.get).toHaveBeenCalledTimes(3)
 })
 
+test('shows connecting until a fresh response arrives after resuming', async () => {
+  const resumedRequest = deferred()
+  api.get
+    .mockResolvedValueOnce({ data: sample({ cpu_usage: 12 }) })
+    .mockReturnValueOnce(resumedRequest.promise)
+  render(<PerformanceDashboard />)
+  await settle()
+  expect(screen.getByRole('status')).toHaveTextContent('API CONNECTED')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pause updates' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Resume updates' }))
+  expect(screen.getByRole('status')).toHaveTextContent('CONNECTING')
+  expect(samples().map(point => point.cpu)).toEqual([12])
+
+  await act(async () => { resumedRequest.resolve({ data: sample({ cpu_usage: 14 }) }) })
+  expect(screen.getByRole('status')).toHaveTextContent('API CONNECTED')
+  expect(samples().map(point => point.cpu)).toEqual([12, 14])
+})
+
 test('pausing preserves already received samples and cancels the next scheduled poll', async () => {
   api.get.mockResolvedValue({ data: sample() })
   render(<PerformanceDashboard />)
@@ -302,4 +321,14 @@ test('ignores the discarded effect request under React StrictMode', async () => 
   expect(samples().map(point => point.cpu)).toEqual([30])
   await act(async () => { staleRequest.resolve({ data: sample({ cpu_usage: 90 }) }) })
   expect(samples().map(point => point.cpu)).toEqual([30])
+})
+
+test('pausing a pending retry preserves the failed sample warning', async () => {
+  api.get.mockRejectedValueOnce(new Error('offline')).mockReturnValueOnce(deferred().promise)
+  render(<PerformanceDashboard />)
+  await settle()
+  fireEvent.click(screen.getByRole('button', { name: 'Pause updates' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Resume updates' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Pause updates' }))
+  expect(screen.getByRole('alert')).toHaveTextContent('Resume updates to retry.')
 })
