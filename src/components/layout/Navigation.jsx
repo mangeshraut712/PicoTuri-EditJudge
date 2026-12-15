@@ -15,6 +15,8 @@ const Navigation = ({ isOpen, onToggle }) => {
       if (event.key === 'Escape') {
         if (event.defaultPrevented) return
         onToggle(false)
+        // The focused link is inside the sidebar that is about to become invisible.
+        toggleRef.current?.focus()
         return
       }
       trapTabKey(event, menu)

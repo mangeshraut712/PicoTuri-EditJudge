@@ -66,6 +66,18 @@ test('closes the menu with Escape and keeps focus inside it', () => {
   expectClosed()
 })
 
+test('returns focus to the menu button when Escape closes the menu', () => {
+  renderApp()
+  openMenu()
+  const links = screen.getAllByRole('link')
+  links[links.length - 1].focus()
+  expect(links[links.length - 1]).toHaveFocus()
+
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expectClosed()
+  expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveFocus()
+})
+
 test('describes demo contents instead of a live backend status', () => {
   renderApp()
   expect(screen.getByText('Not a live health check.')).toBeInTheDocument()
