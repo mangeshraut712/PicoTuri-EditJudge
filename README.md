@@ -1,4 +1,4 @@
-# 🤖 PicoTuri - AI Algorithm Quality Assessment Platform
+# PicoTuri EditJudge
 
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-success)](https://mangeshraut712.github.io/PicoTuri-EditJudge/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
@@ -7,6 +7,10 @@
 [![Vite](https://img.shields.io/badge/Vite-7.3-purple.svg)](https://vitejs.dev/)
 
 > **Professional AI Algorithm Testing & Quality Assessment Platform** - Real-time interactive visualizations for machine learning model evaluation and benchmarking.
+
+Open an example and read its edit instruction before comparing the images. Inspect the metric definitions when scores disagree with your judgment.
+
+[React entry](src/App.jsx) · [API implementation](api) · [Test fixtures](__mocks__)
 
 ## ✨ Overview
 
