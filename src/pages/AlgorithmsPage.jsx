@@ -1,3 +1,4 @@
+import { isPagesPreview } from '../utils/pagesPreview'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CheckCircle, PauseCircle, PlayCircle } from 'lucide-react'
 import api from '../utils/api'
@@ -7,6 +8,8 @@ import { isValidAlgorithmResult } from '../components/algorithms/algorithmResult
 
 const supportsDialogModal = typeof HTMLDialogElement !== 'undefined'
   && typeof HTMLDialogElement.prototype.showModal === 'function'
+
+const preview = isPagesPreview()
 
 const AlgorithmsPage = () => {
   const [testResults, setTestResults] = useState({})
@@ -25,6 +28,12 @@ const AlgorithmsPage = () => {
   }, [])
 
   const testAlgorithm = async (name, endpoint) => {
+    if (preview) {
+      const example = { ...getMockResponse(name), isRealData: false, isMockData: true, example: true }
+      setTestResults(prev => ({ ...prev, [name]: example }))
+      setSelectedAlgorithm(algorithms.find(algorithm => algorithm.name === name))
+      return
+    }
     if (requests.current.has(name)) return
     const controller = new AbortController()
     requests.current.set(name, controller)
@@ -207,17 +216,22 @@ const AlgorithmsPage = () => {
       <div className="max-w-7xl mx-auto px-5 md:px-10 pt-24 lg:pt-14 pb-14">
         <header className="mb-10">
           <div className="font-mono text-xs tracking-widest text-teal-300 mb-4">EDITJUDGE / IMAGE QUALITY</div>
-          <h1 className="text-4xl md:text-5xl font-semibold mb-4">Algorithm Testing Suite</h1>
-          <p className="text-gray-300 max-w-xl">Choose a check to evaluate a sample image edit. Connect the local API for measured scores. Demo results are counted separately.</p>
+          <h1 className="text-4xl md:text-5xl font-semibold mb-4">{preview ? 'Image edit evaluations' : 'Algorithm Testing Suite'}</h1>
+          <p className="text-gray-300 max-w-xl">
+            {preview
+              ? 'Open an example to inspect how each method scores an edit. These examples use illustrative data. Run the local API to measure your own edits.'
+              : 'Choose a check to evaluate a sample image edit. Connect the local API for measured scores. Demo results are counted separately.'}
+          </p>
         </header>
 
-        {/* Stats Overview */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-px mb-10 border-y border-white/20 bg-white/10">
-          <StatCard number={algorithms.length} label="Algorithms" color="blue" />
-          <StatCard number={Object.values(testResults).filter(result => result.success && !result.isMockData).length} label="Completed" color="green" />
-          <StatCard number={Object.values(testResults).filter(result => result.isMockData).length} label="Demo Results" color="purple" />
-          <StatCard number={Object.values(testResults).filter(result => !result.success).length} label="Failed" color="orange" />
-        </div>
+        {!preview && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-px mb-10 border-y border-white/20 bg-white/10">
+            <StatCard number={algorithms.length} label="Algorithms" color="blue" />
+            <StatCard number={Object.values(testResults).filter(result => result.success && !result.isMockData).length} label="Completed" color="green" />
+            <StatCard number={Object.values(testResults).filter(result => result.isMockData).length} label="Demo Results" color="purple" />
+            <StatCard number={Object.values(testResults).filter(result => !result.success).length} label="Failed" color="orange" />
+          </div>
+        )}
 
         {/* Algorithm Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -301,13 +315,13 @@ const AlgorithmCard = ({ name, description, category, onTest, testing, result, o
           ) : (
             <>
               <PlayCircle className="w-4 h-4 inline mr-2" />
-              {result ? 'Try Again' : 'Test Now'}
+              {preview ? 'View example' : result ? 'Try Again' : 'Test Now'}
             </>
           )}
         </button>
 
         {result?.error && <p role="alert" className="text-sm text-red-300">{result.error}</p>}
-        {result?.success && (
+        {!preview && result?.success && (
           <button
             type="button"
             onClick={onSelect}
@@ -325,7 +339,7 @@ const AlgorithmCard = ({ name, description, category, onTest, testing, result, o
           result?.isMockData ? 'bg-blue-400' : result?.success ? 'bg-green-400' : result ? 'bg-red-400' : 'bg-gray-400'
         }`}></div>
         <span className="text-xs text-gray-400">
-          {testing ? 'Running...' : result?.isMockData ? 'Demo data' : result?.success ? 'Complete' : result ? 'Failed' : 'Ready to test'}
+          {preview ? 'Example' : testing ? 'Running...' : result?.isMockData ? 'Demo data' : result?.success ? 'Complete' : result ? 'Failed' : 'Ready to test'}
         </span>
       </div>
     </div>
@@ -401,7 +415,7 @@ const AlgorithmResultsModal = ({ algorithm, result, onClose }) => {
 
       {result.isMockData && (
         <p role="status" className="mb-4 text-amber-300">
-          {result.offline ? 'API unavailable. Showing demo data.' : 'Demo data supplied by the API.'} These values are illustrative, not measured algorithm results.
+          {result.example ? 'Example output.' : result.offline ? 'API unavailable. Showing demo data.' : 'Demo data supplied by the API.'} These values are illustrative, not measured algorithm results.
         </p>
       )}
       {result.success

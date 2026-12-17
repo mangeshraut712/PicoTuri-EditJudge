@@ -1,9 +1,11 @@
+import { isPagesPreview } from '../utils/pagesPreview'
 import { Activity, Brain, BarChart3, LineChart as LineChartIcon, AlertTriangle, CheckCircle, Server, Database } from 'lucide-react'
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell } from 'recharts'
 import { connectionStatus, systemMetrics, unavailableMessage, usePerformanceMonitor } from './usePerformanceMonitor'
 
 const PerformanceDashboard = () => {
-  const { performanceData, realTimeData, isLive, toggleUpdates, systemStatus } = usePerformanceMonitor()
+  const preview = isPagesPreview()
+  const { performanceData, realTimeData, isLive, toggleUpdates, systemStatus } = usePerformanceMonitor(!preview)
   const status = connectionStatus(isLive, systemStatus)
   const metrics = systemMetrics(performanceData)
   const offlineMessage = systemStatus === 'offline' ? unavailableMessage(performanceData, isLive) : null
@@ -35,114 +37,139 @@ const PerformanceDashboard = () => {
             <div className="font-mono text-xs tracking-widest text-teal-300 mb-4">EDITJUDGE / IMAGE QUALITY</div>
             <h1 className="text-4xl md:text-5xl font-semibold mb-4 flex items-center gap-4">
               <Activity className="w-12 h-12" />
-              Performance Monitoring
+              {preview ? 'Algorithm comparison' : 'Performance Monitoring'}
             </h1>
             <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-              System performance samples and example algorithm metrics
+              {preview
+                ? 'Compare request volume and run time across seven example workloads. Live monitoring requires the local API.'
+                : 'System performance samples and example algorithm metrics'}
             </p>
 
-            {/* System Status Indicator */}
-            <div className="mt-6 flex justify-center">
-              <div role="status" className={`px-4 py-2 rounded-full glass border flex items-center gap-2 ${status.color}`}>
-                <div className={`w-3 h-3 rounded-full bg-current ${isLive ? 'motion-safe:animate-pulse' : ''}`}></div>
-                <span className="text-sm font-bold">
-                  {status.label}
-                </span>
-              </div>
-            </div>
-            {performanceData?.data_source === 'demo' && (
-              <p className="mt-4 text-amber-300">Demo data: these samples are simulated, not measured system performance.</p>
-            )}
-            {offlineMessage && (
-              <p role="alert" className="mt-4 text-red-300">{offlineMessage}</p>
+            {!preview && (
+              <>
+                <div className="mt-6 flex justify-center">
+                  <div role="status" className={`px-4 py-2 rounded-full glass border flex items-center gap-2 ${status.color}`}>
+                    <div className={`w-3 h-3 rounded-full bg-current ${isLive ? 'motion-safe:animate-pulse' : ''}`}></div>
+                    <span className="text-sm font-bold">
+                      {status.label}
+                    </span>
+                  </div>
+                </div>
+                {performanceData?.data_source === 'demo' && (
+                  <p className="mt-4 text-amber-300">Demo data: these samples are simulated, not measured system performance.</p>
+                )}
+                {offlineMessage && (
+                  <p role="alert" className="mt-4 text-red-300">{offlineMessage}</p>
+                )}
+              </>
             )}
           </div>
         </div>
 
-        {/* System Metrics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {metrics.map((metric, index) => (
-            <MetricCard
-              key={metric.name}
-              title={metric.name}
-              value={metric.value}
-              unit={metric.unit}
-              color={metric.color}
-              delay={index * 100}
-            />
-          ))}
-        </div>
+        {!preview && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            {metrics.map((metric, index) => (
+              <MetricCard
+                key={metric.name}
+                title={metric.name}
+                value={metric.value}
+                unit={metric.unit}
+                color={metric.color}
+                delay={index * 100}
+              />
+            ))}
+          </div>
+        )}
 
         {/* Main Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-          {/* Real-time Performance */}
-          <div className="glass rounded-3xl p-8">
-            <div className="flex justify-between items-start mb-6">
-              <div>
-                <h2 className="text-2xl font-bold text-white mb-2 flex items-center gap-3">
-                  <LineChartIcon className="w-6 h-6 text-blue-400" />
-                  Performance Samples
-                </h2>
-                <p className="text-gray-400">One sample per successful API update</p>
-              </div>
-              <button
-                type="button"
-                onClick={toggleUpdates}
-                aria-label={isLive ? 'Pause updates' : 'Resume updates'}
-                aria-pressed={isLive}
-                className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                  isLive
-                    ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                    : 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
-                }`}
-              >
-                {isLive ? 'Pause' : 'Resume'}
-              </button>
+          {preview ? (
+            <div className="glass rounded-3xl p-6 md:p-8">
+              <h2 className="text-2xl font-bold mb-2">Average run time</h2>
+              <p className="text-gray-400 mb-6">Illustrative milliseconds per request</p>
+              <ol className="space-y-4">
+                {[...algorithmPerformance].sort((a, b) => b.avgTime - a.avgTime).map(row => (
+                  <li key={row.name}>
+                    <div className="flex flex-wrap justify-between gap-1 text-sm">
+                      <span>{row.name}</span>
+                      <span className="font-mono text-teal-200">{row.avgTime} ms</span>
+                    </div>
+                    <div className="mt-2 h-2 bg-white/10 rounded">
+                      <div className="bg-teal-300 h-full rounded" style={{ width: (row.avgTime / Math.max(...algorithmPerformance.map(item => item.avgTime))) * 100 + '%' }} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
+          ) : (
+            <div className="glass rounded-3xl p-8">
+              <div className="flex justify-between items-start mb-6">
+                <div>
+                  <h2 className="text-2xl font-bold text-white mb-2 flex items-center gap-3">
+                    <LineChartIcon className="w-6 h-6 text-blue-400" />
+                    Performance Samples
+                  </h2>
+                  <p className="text-gray-400">One sample per successful API update</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleUpdates}
+                  aria-label={isLive ? 'Pause updates' : 'Resume updates'}
+                  aria-pressed={isLive}
+                  className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                    isLive
+                      ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                      : 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
+                  }`}
+                >
+                  {isLive ? 'Pause' : 'Resume'}
+                </button>
+              </div>
 
-            <ResponsiveContainer width="100%" height={300}>
-              <AreaChart data={realTimeData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" />
-                <XAxis
-                  dataKey="timestamp"
-                  tick={{ fill: '#9ca3af', fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fill: '#9ca3af', fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgba(17, 24, 39, 0.95)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    borderRadius: '8px',
-                    fontSize: '12px'
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="cpu"
-                  stackId="1"
-                  stroke="#3b82f6"
-                  fill="#3b82f6"
-                  fillOpacity={0.3}
-                  name="CPU %"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="memory"
-                  stackId="2"
-                  stroke="#10b981"
-                  fill="#10b981"
-                  fillOpacity={0.3}
-                  name="Memory %"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart data={realTimeData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" />
+                  <XAxis
+                    dataKey="timestamp"
+                    tick={{ fill: '#9ca3af', fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fill: '#9ca3af', fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'rgba(17, 24, 39, 0.95)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '8px',
+                      fontSize: '12px'
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="cpu"
+                    stackId="1"
+                    stroke="#3b82f6"
+                    fill="#3b82f6"
+                    fillOpacity={0.3}
+                    name="CPU %"
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="memory"
+                    stackId="2"
+                    stroke="#10b981"
+                    fill="#10b981"
+                    fillOpacity={0.3}
+                    name="Memory %"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
 
           {/* Algorithm Distribution */}
           <div className="glass rounded-3xl p-8">
@@ -258,24 +285,25 @@ const PerformanceDashboard = () => {
           </div>
         </div>
 
-        {/* System Health Footer */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatusCard
-            title="System Uptime"
-            value={performanceData ? `${performanceData.uptime.toFixed(1)}%` : '—'}
-            icon={<Server className="w-5 h-5" />}
-          />
-          <StatusCard
-            title="Active Models"
-            value={performanceData?.models_loaded ?? '—'}
-            icon={<Database className="w-5 h-5" />}
-          />
-          <StatusCard
-            title="Error Rate"
-            value={performanceData ? `${(performanceData.error_rate * 100).toFixed(2)}%` : '—'}
-            icon={<AlertTriangle className="w-5 h-5" />}
-          />
-        </div>
+        {!preview && (
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <StatusCard
+              title="System Uptime"
+              value={performanceData ? `${performanceData.uptime.toFixed(1)}%` : '—'}
+              icon={<Server className="w-5 h-5" />}
+            />
+            <StatusCard
+              title="Active Models"
+              value={performanceData?.models_loaded ?? '—'}
+              icon={<Database className="w-5 h-5" />}
+            />
+            <StatusCard
+              title="Error Rate"
+              value={performanceData ? `${(performanceData.error_rate * 100).toFixed(2)}%` : '—'}
+              icon={<AlertTriangle className="w-5 h-5" />}
+            />
+          </div>
+        )}
       </div>
     </div>
   )

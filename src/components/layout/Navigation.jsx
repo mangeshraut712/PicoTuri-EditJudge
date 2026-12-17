@@ -93,14 +93,14 @@ const Navigation = ({ isOpen, onToggle }) => {
                   <Brain className="w-8 h-8 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold text-white">
+                  <p className="text-2xl font-bold text-white">
                     PicoTuri
-                  </h1>
+                  </p>
                   <p className="text-sm text-gray-400">EditJudge</p>
                 </div>
               </div>
               <p className="text-sm text-gray-300 group-hover:text-white transition-colors">
-                Advanced AI Quality Assessment Platform
+                Image editing research lab
               </p>
             </Link>
           </div>

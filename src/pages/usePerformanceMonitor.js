@@ -20,14 +20,14 @@ const validPerformanceData = (data) => {
 
 const pollIntervalMs = 5000
 
-export function usePerformanceMonitor() {
+export function usePerformanceMonitor(enabled = true) {
   const [performanceData, setPerformanceData] = useState(null)
   const [realTimeData, setRealTimeData] = useState([])
   const [isLive, setIsLive] = useState(true)
   const [systemStatus, setSystemStatus] = useState('connecting')
 
   useEffect(() => {
-    if (!isLive) return undefined
+    if (!enabled || !isLive) return undefined
 
     let stopped = false
     let timerId = 0
@@ -70,7 +70,7 @@ export function usePerformanceMonitor() {
       clearPollTimer()
       controller.abort()
     }
-  }, [isLive])
+  }, [enabled, isLive])
 
   const toggleUpdates = () => {
     if (!isLive && systemStatus !== 'offline') setSystemStatus('connecting')
