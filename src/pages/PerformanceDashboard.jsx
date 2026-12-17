@@ -27,12 +27,13 @@ const PerformanceDashboard = () => {
   }))
 
   return (
-    <div className="lg:ml-80 min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <div className="container mx-auto px-4 py-8">
+    <div className="lg:ml-80 min-h-screen bg-[#101719] text-white">
+      <div className="max-w-7xl mx-auto px-5 md:px-10 pt-24 lg:pt-14 pb-14">
         {/* Header */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="text-center">
-            <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-4 flex items-center justify-center gap-4">
+          <div>
+            <div className="font-mono text-xs tracking-widest text-teal-300 mb-4">EDITJUDGE / IMAGE QUALITY</div>
+            <h1 className="text-4xl md:text-5xl font-semibold mb-4 flex items-center gap-4">
               <Activity className="w-12 h-12" />
               Performance Monitoring
             </h1>
@@ -148,7 +149,7 @@ const PerformanceDashboard = () => {
             <div className="flex justify-between items-start mb-6">
               <div>
                 <h2 className="text-2xl font-bold text-white mb-2 flex items-center gap-3">
-                  <BarChart3 className="w-6 h-6 text-purple-400" />
+                  <BarChart3 className="w-6 h-6 text-teal-300" />
                   Algorithm Usage
                 </h2>
                 <p className="text-gray-400">Demo request distribution; these counts are illustrative.</p>
@@ -208,7 +209,7 @@ const PerformanceDashboard = () => {
         {/* Algorithm Performance Table */}
         <div className="glass rounded-3xl p-8">
           <h2 className="text-2xl font-bold text-white mb-2 flex items-center gap-3">
-            <Brain className="w-6 h-6 text-purple-400" />
+            <Brain className="w-6 h-6 text-teal-300" />
             Sample Algorithm Performance Metrics
           </h2>
           <p className="text-amber-300 mb-6">Demonstration values, not measured algorithm results.</p>

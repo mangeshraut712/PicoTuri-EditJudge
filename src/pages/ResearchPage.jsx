@@ -4,7 +4,7 @@ import { BookOpen, FileText, Users, Award, TrendingUp, Brain, Code, BarChart3, S
 const tones = {
   blue: { text: 'text-blue-400', background: 'bg-blue-500/20' },
   green: { text: 'text-green-400', background: 'bg-green-500/20' },
-  purple: { text: 'text-purple-400', background: 'bg-purple-500/20' },
+  purple: { text: 'text-teal-300', background: 'bg-purple-500/20' },
   orange: { text: 'text-orange-400', background: 'bg-orange-500/20' },
 }
 
@@ -124,16 +124,17 @@ const ResearchPage = () => {
   })
 
   return (
-    <div className="lg:ml-80 min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <div className="container mx-auto px-4 py-8">
+    <div className="lg:ml-80 min-h-screen bg-[#101719] text-white">
+      <div className="max-w-7xl mx-auto px-5 md:px-10 pt-24 lg:pt-14 pb-14">
         {/* Header */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="text-center">
-            <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-4 flex items-center justify-center gap-4">
+          <div>
+            <div className="font-mono text-xs tracking-widest text-teal-300 mb-4">EDITJUDGE / IMAGE QUALITY</div>
+            <h1 className="text-4xl md:text-5xl font-semibold mb-4 flex items-center gap-4">
               <BookOpen className="w-12 h-12" />
               Research Hub
             </h1>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+            <p className="text-gray-300 max-w-xl">
               Sample bibliography for the quality-assessment themes in this demo.
             </p>
             <p role="note" className="mt-4 text-amber-300 max-w-3xl mx-auto">
@@ -285,7 +286,7 @@ const ResearchPaper = ({ paper, index }) => {
             {paper.authors.join(", ")}
           </div>
           <div className="flex items-center gap-4 mb-3">
-            <span className="text-sm font-medium text-purple-400">{paper.journal}</span>
+            <span className="text-sm font-medium text-teal-300">{paper.journal}</span>
             <span className="text-sm text-gray-500">{paper.year}</span>
           </div>
         </div>
