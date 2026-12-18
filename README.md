@@ -438,7 +438,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Made with ❤️ for the AI/ML community**
 
-[🚀 Live Demo](https://mangeshraut712.github.io/PicoTuri-EditJudge/) • [📖 Documentation](README.md) • [🐛 Issues](https://github.com/mangeshraut712/PicoTuri-EditJudge/issues) • [💬 Discussions](https://github.com/mangeshraut712/PicoTuri-EditJudge/discussions)
+[🚀 Live Demo](https://mangeshraut712.github.io/PicoTuri-EditJudge/) • [📖 Documentation](README.md) • [🐛 Issues](https://github.com/mangeshraut712/PicoTuri-EditJudge/issues)
 
 </div>
 
