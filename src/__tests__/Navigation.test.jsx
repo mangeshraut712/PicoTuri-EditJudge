@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router-dom'
 import App from '../App'
 
 vi.mock('../pages/AlgorithmsPage', () => ({ default: function AlgorithmsPageMock() {
@@ -30,6 +30,24 @@ test('opens and closes the menu repeatedly through the App state', () => {
     expect(close).toHaveAttribute('aria-controls', 'primary-navigation')
     fireEvent.click(close)
     expectClosed()
+  }
+})
+
+test('releases the mobile menu and restores toggle focus on Back and Forward', async () => {
+  const router = createMemoryRouter([{ path: '*', element: <App /> }], {
+    initialEntries: ['/', '/research'],
+  })
+  render(<RouterProvider router={router} />)
+
+  for (const [delta, heading] of [[-1, 'Algorithms page'], [1, 'Research page']]) {
+    openMenu()
+    screen.getAllByRole('link')[0].focus()
+    await act(async () => { await router.navigate(delta) })
+
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
+    expectClosed()
+    expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveFocus()
+    expect(fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })).toBe(true)
   }
 })
 
