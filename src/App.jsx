@@ -1,20 +1,22 @@
-import { useLayoutEffect, useState } from 'react'
-import { Link, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, Routes, Route, ScrollRestoration } from 'react-router-dom'
 import Navigation from './components/layout/Navigation'
 import AlgorithmsPage from './pages/AlgorithmsPage'
 import PerformanceDashboard from './pages/PerformanceDashboard'
 import ResearchPage from './pages/ResearchPage'
 
+// Save the outgoing scroll position before a shorter page can clamp it.
+export function DashboardRoute() {
+  return (
+    <>
+      <ScrollRestoration />
+      <App />
+    </>
+  )
+}
+
 function App() {
   const [navigationOpen, setNavigationOpen] = useState(false)
-
-  const { pathname, hash } = useLocation()
-  const navigationType = useNavigationType()
-
-  // Leave direct visits, fragment links and Back/Forward restoration to the browser.
-  useLayoutEffect(() => {
-    if (navigationType === 'PUSH' && !hash) window.scrollTo(0, 0)
-  }, [pathname, hash, navigationType])
 
   return (
     <div className="min-h-screen bg-[#101719]">
