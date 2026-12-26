@@ -20,6 +20,18 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllEnvs())
 
+test('the examples build opens an illustrative result without a backend', async () => {
+  vi.stubEnv('MODE', 'examples')
+  vi.resetModules()
+  const { default: ExamplesPage } = await import('../pages/AlgorithmsPage')
+  render(<ExamplesPage />)
+  fireEvent.click(card('Quality Scorer').getByRole('button', { name: /View example/ }))
+  const dialog = await screen.findByRole('dialog')
+  expect(dialog).toHaveTextContent('Example output.')
+  expect(dialog).toHaveTextContent('illustrative')
+  expect(api.post).not.toHaveBeenCalled()
+})
+
 test.each([404, 405])('labels HTML %i from static hosting as offline demo data', async status => {
   vi.stubEnv('PROD', true)
   api.post.mockRejectedValue({ response: { status, headers: { 'content-type': 'text/html; charset=UTF-8' } } })

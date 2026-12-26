@@ -219,8 +219,8 @@ const AlgorithmsPage = () => {
           <h1 className="text-4xl md:text-5xl font-semibold mb-4">{preview ? 'Image edit evaluations' : 'Algorithm Testing Suite'}</h1>
           <p className="text-gray-300 max-w-xl">
             {preview
-              ? 'Open an example to inspect how each method scores an edit. These examples use illustrative data. Run the local API to measure your own edits.'
-              : 'Choose a check to evaluate a sample image edit. Connect the local API for measured scores. Demo results are counted separately.'}
+              ? 'Explore sample scores for each method. These examples use illustrative data and run without an API.'
+              : 'Choose a check to see a sample result. The bundled API returns illustrative scores. Demo results are counted separately.'}
           </p>
         </header>
 

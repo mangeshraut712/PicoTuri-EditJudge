@@ -300,7 +300,11 @@ as completed tests.
 
 In a fresh checkout, save the following as `Dockerfile`. This local preview
 serves the built UI and its offline demos; it does not run the Python API.
-Use the manual setup below if you need the backend.
+The examples build opens sample results directly. Leave `VITE_API_BASE_URL`
+unset for this preview. An explicit API origin takes priority over example mode.
+To run the same preview without Docker, run `npm run build -- --mode examples`
+followed by `npm run preview`. The bundled Python API also returns illustrative
+scores for the seven algorithm checks.
 
 ```dockerfile
 FROM node:22-alpine
@@ -308,7 +312,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+RUN npm run build -- --mode examples
 EXPOSE 4173
 CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0", "--port", "4173", "--strictPort"]
 ```
