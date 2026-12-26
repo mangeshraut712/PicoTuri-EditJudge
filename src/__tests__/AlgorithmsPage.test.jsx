@@ -82,6 +82,7 @@ test('closes results from the keyboard, the backdrop, and keeps focus in the dia
   expect(close).toHaveFocus()
   fireEvent.keyDown(dialog, { key: 'Escape' })
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(card('Quality Scorer').getByRole('button', { name: 'View Results' })).toHaveFocus()
 
   fireEvent.click(card('Quality Scorer').getByRole('button', { name: 'View Results' }))
   fireEvent.click(screen.getByRole('button', { name: 'Dismiss results' }))
