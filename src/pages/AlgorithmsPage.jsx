@@ -17,6 +17,7 @@ const AlgorithmsPage = () => {
   const [selectedAlgorithm, setSelectedAlgorithm] = useState(null)
 
   const requests = useRef(new Map())
+  const selectedTestButton = useRef(null)
   const closeResults = useCallback(() => setSelectedAlgorithm(null), [])
 
   useEffect(() => {
@@ -239,6 +240,7 @@ const AlgorithmsPage = () => {
             <AlgorithmCard
               key={algo.name}
               {...algo}
+              testButtonRef={selectedAlgorithm?.name === algo.name ? selectedTestButton : null}
               onTest={() => testAlgorithm(algo.name, algo.endpoint)}
               testing={testing[algo.name]}
               result={testResults[algo.name]}
@@ -252,6 +254,7 @@ const AlgorithmsPage = () => {
         {selectedAlgorithm && testResults[selectedAlgorithm.name] && (
           <AlgorithmResultsModal
             algorithm={selectedAlgorithm}
+            fallbackRef={selectedTestButton}
             result={testResults[selectedAlgorithm.name]}
             onClose={closeResults}
           />
@@ -275,7 +278,7 @@ const StatCard = ({ number, label, color }) => (
   </div>
 )
 
-const AlgorithmCard = ({ name, description, category, onTest, testing, result, onSelect, index }) => (
+const AlgorithmCard = ({ name, description, category, onTest, testing, result, onSelect, index, testButtonRef }) => (
   <div className={`bg-[#192326] rounded-lg border border-white/10 p-6 hover:border-teal-300/60 transition-colors ${
     result?.isMockData ? 'ring-2 ring-blue-400/50' : result?.success ? 'ring-2 ring-green-400/50' : ''
   } ${testing ? 'animate-pulse' : ''}`}
@@ -292,6 +295,7 @@ const AlgorithmCard = ({ name, description, category, onTest, testing, result, o
       <div className="flex flex-col gap-3 w-full mt-auto">
         <button
           type="button"
+          ref={testButtonRef}
           onClick={onTest}
           disabled={testing}
           className={`px-4 py-2 rounded-lg font-medium transition-all w-full ${
@@ -346,13 +350,15 @@ const AlgorithmCard = ({ name, description, category, onTest, testing, result, o
   </div>
 )
 
-const AlgorithmResultsModal = ({ algorithm, result, onClose }) => {
+const AlgorithmResultsModal = ({ algorithm, result, onClose, fallbackRef }) => {
   const dialogRef = useRef(null)
   const closeRef = useRef(null)
 
   useEffect(() => {
     const dialog = dialogRef.current
     const previouslyFocused = document.activeElement
+    // A failed retest removes View Results but leaves the same card’s retry button.
+    const retryButton = fallbackRef.current
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     if (dialog && supportsDialogModal) dialog.showModal()
@@ -376,9 +382,12 @@ const AlgorithmResultsModal = ({ algorithm, result, onClose }) => {
       dialog?.removeEventListener('cancel', onCancel)
       document.body.style.overflow = previousOverflow
       if (dialog?.open && typeof dialog.close === 'function') dialog.close()
-      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus()
+      const target = previouslyFocused?.isConnected && previouslyFocused !== document.body
+        ? previouslyFocused
+        : retryButton
+      if (target?.isConnected) target.focus()
     }
-  }, [onClose])
+  }, [onClose, fallbackRef])
 
   return (
   <dialog

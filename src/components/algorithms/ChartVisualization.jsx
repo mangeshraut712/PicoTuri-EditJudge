@@ -19,6 +19,8 @@ import {
 } from 'recharts'
 import { isValidAlgorithmResult } from './algorithmResult'
 
+const metricGrid = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-4 break-words'
+
 const ChartVisualization = ({ algorithm, result }) => {
   if (!result) return <div className="text-gray-400">No data available</div>
   if (!isValidAlgorithmResult(algorithm?.name, result)) {
@@ -246,7 +248,7 @@ const ChartVisualization = ({ algorithm, result }) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-4">
+        <div className={metricGrid}>
           <div className="glass p-4 rounded-xl text-center">
             <div className="text-2xl font-bold text-green-400">{result.instructions_processed}</div>
             <div className="text-sm text-gray-400">Instructions</div>
@@ -302,7 +304,7 @@ const ChartVisualization = ({ algorithm, result }) => {
         </ResponsiveContainer>
 
         {!history && <p className="text-sm text-gray-400">Only the final result was supplied; per-step training history is unavailable.</p>}
-        <div className="grid grid-cols-3 gap-4">
+        <div className={metricGrid}>
           <div className="glass p-6 rounded-xl text-center">
             <div className="text-2xl font-bold text-red-400">
               {result.loss?.toFixed(4)}
@@ -375,7 +377,7 @@ const ChartVisualization = ({ algorithm, result }) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-4">
+        <div className={metricGrid}>
           <div className="glass p-4 rounded-xl text-center">
             <div className="text-2xl font-bold text-red-400">{result.ios_files_generated}</div>
             <div className="text-sm text-gray-400">Files Generated</div>
@@ -450,7 +452,7 @@ const ChartVisualization = ({ algorithm, result }) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-4">
+        <div className={metricGrid}>
           <div className="glass p-4 rounded-xl text-center">
             <div className="text-2xl font-bold text-green-400">{(result.training_accuracy ?? 0).toFixed(3)}</div>
             <div className="text-sm text-gray-400">Training Accuracy</div>
