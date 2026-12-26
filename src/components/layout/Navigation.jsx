@@ -7,6 +7,19 @@ const Navigation = ({ isOpen, onToggle }) => {
   const location = useLocation()
   const menuRef = useRef(null)
   const toggleRef = useRef(null)
+  const previousKey = useRef(location.key)
+
+  // History navigation bypasses the sidebar links and their close handlers.
+  useEffect(() => {
+    const changed = previousKey.current !== location.key
+    previousKey.current = location.key
+    if (!changed || !isOpen) return
+
+    onToggle(false)
+    if (menuRef.current?.contains(document.activeElement)) {
+      toggleRef.current?.focus({ preventScroll: true })
+    }
+  }, [location.key, isOpen, onToggle])
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -115,7 +128,7 @@ const Navigation = ({ isOpen, onToggle }) => {
                   to={item.path}
                   aria-current={isActive(item.path) ? 'page' : undefined}
                   onClick={() => onToggle(false)}
-                  className={`block p-4 rounded-xl transition-all duration-300 group ${
+                  className={`block p-4 rounded-xl transition-colors duration-300 group ${
                     isActive(item.path)
                       ? 'bg-teal-900 border border-teal-300/40'
                       : 'hover:bg-white/5 border border-transparent hover:border-white/10'
@@ -126,7 +139,7 @@ const Navigation = ({ isOpen, onToggle }) => {
                       isActive(item.path)
                         ? 'bg-teal-800'
                         : 'bg-white/10 group-hover:bg-white/20'
-                    } transition-all duration-300`}>
+                    } transition-colors duration-300`}>
                       <Icon className="w-5 h-5 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
