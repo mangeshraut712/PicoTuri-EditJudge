@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, matchPath, useLocation } from 'react-router-dom'
 import { Brain, Activity, BookOpen, Menu, X } from 'lucide-react'
 import { trapTabKey } from '../../utils/focusTrap'
 
@@ -76,7 +76,7 @@ const Navigation = ({ isOpen, onToggle }) => {
     }
   ]
 
-  const isActive = (path) => location.pathname === path
+  const isActive = (path) => Boolean(matchPath(path, location.pathname))
 
   return (
     <div ref={menuRef}>

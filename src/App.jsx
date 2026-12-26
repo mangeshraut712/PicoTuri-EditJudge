@@ -1,9 +1,19 @@
 import { useState } from 'react'
-import { Link, Routes, Route } from 'react-router-dom'
+import { Link, Routes, Route, ScrollRestoration } from 'react-router-dom'
 import Navigation from './components/layout/Navigation'
 import AlgorithmsPage from './pages/AlgorithmsPage'
 import PerformanceDashboard from './pages/PerformanceDashboard'
 import ResearchPage from './pages/ResearchPage'
+
+// Save the outgoing scroll position before a shorter page can clamp it.
+export function DashboardRoute() {
+  return (
+    <>
+      <ScrollRestoration />
+      <App />
+    </>
+  )
+}
 
 function App() {
   const [navigationOpen, setNavigationOpen] = useState(false)

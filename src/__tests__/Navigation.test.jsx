@@ -20,6 +20,12 @@ const expectClosed = () => {
   expect(screen.queryByRole('button', { name: 'Dismiss navigation menu' })).not.toBeInTheDocument()
 }
 
+test.each(['/research/', '/performance/'])('marks the active page for %s', path => {
+  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  openMenu()
+  expect(screen.getByRole('link', { current: 'page' })).toHaveAttribute('href', path.slice(0, -1))
+})
+
 test('opens and closes the menu repeatedly through the App state', () => {
   renderApp()
   expectClosed()
