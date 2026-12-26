@@ -99,10 +99,22 @@ test.each([null, [], '<html>Not JSON</html>', { success: false }])('rejects inva
 test('preserves zero scores and converts component fractions to percentages', () => {
   show('Quality Scorer', { overall_score: 0, components: { editing_realism: 0, technical_quality: 0.5 } })
   expect(points('bar-chart')).toEqual([
-    { name: 'Editing Realism', value: 0 },
-    { name: 'Technical Quality', value: 50 }
+    { id: 'editing_realism', name: 'Editing Realism', value: 0 },
+    { id: 'technical_quality', name: 'Technical Quality', value: 50 }
   ])
   expect(screen.getByText('0.0%')).toBeInTheDocument()
+  expect(screen.getByRole('list', { name: 'Component scores' })).toHaveTextContent('Editing Realism 0%')
+})
+
+test('exposes the chart component scores as text without hover', () => {
+  show('Quality Scorer')
+  const scores = screen.getByRole('list', { name: 'Component scores' })
+  expect([...scores.children].map(row => row.textContent)).toEqual([
+    'Instruction Compliance 92%',
+    'Editing Realism 89%',
+    'Preservation Balance 88%',
+    'Technical Quality 90%'
+  ])
 })
 
 test('plots only the reported diffusion sample with separate latency and quality scales', () => {
