@@ -13,12 +13,31 @@ vi.mock('../pages/ResearchPage', () => ({ default: function ResearchPageMock() {
   return <h2>Research page</h2>
 } }))
 
+beforeEach(() => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+})
+afterEach(() => window.scrollTo.mockRestore())
+
 const renderApp = () => render(<MemoryRouter><App /></MemoryRouter>)
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }))
 const expectClosed = () => {
   expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveAttribute('aria-expanded', 'false')
   expect(screen.queryByRole('button', { name: 'Dismiss navigation menu' })).not.toBeInTheDocument()
 }
+
+test.each(['/research/', '/performance/'])('marks the active page for %s', path => {
+  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  openMenu()
+  expect(screen.getByRole('link', { current: 'page' })).toHaveAttribute('href', path.slice(0, -1))
+})
+
+test('starts a new page at the top without overriding initial history restoration', () => {
+  renderApp()
+  expect(window.scrollTo).not.toHaveBeenCalled()
+  openMenu()
+  fireEvent.click(screen.getByRole('link', { name: /Research/ }))
+  expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0)
+})
 
 test('opens and closes the menu repeatedly through the App state', () => {
   renderApp()
