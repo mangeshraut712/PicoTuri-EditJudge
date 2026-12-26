@@ -30,12 +30,21 @@ const ChartVisualization = ({ algorithm, result }) => {
   // Quality Scorer - Component breakdown
   if (algorithm.name === 'Quality Scorer') {
     const chartData = Object.entries(result.components).map(([key, value]) => ({
+      id: key,
       name: key.split('_').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' '),
       value: parseFloat((value * 100).toFixed(1))
     }))
 
     return (
       <div className="space-y-6">
+        <ul aria-label="Component scores" className={metricGrid}>
+          {chartData.map(({ id, name, value }) => (
+            <li key={id} className="glass rounded-xl p-3 text-sm text-gray-200">
+              {name}{' '}
+              <strong className="block text-xl text-purple-300">{value}%</strong>
+            </li>
+          ))}
+        </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Radar Chart */}
           <div>
