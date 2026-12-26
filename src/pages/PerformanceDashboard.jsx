@@ -211,9 +211,9 @@ const PerformanceDashboard = () => {
                 </PieChart>
               </ResponsiveContainer>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
                 {algorithmPerformance.map(algo => (
-                  <div key={algo.name} className="flex items-center justify-between p-3 glass rounded-lg">
+                  <div key={algo.name} className="flex items-center justify-between gap-2 p-3 glass rounded-lg">
                     <div>
                       <div className="text-sm font-semibold text-white">{algo.name}</div>
                       <div className="text-xs text-gray-400">{algo.calls} calls</div>
