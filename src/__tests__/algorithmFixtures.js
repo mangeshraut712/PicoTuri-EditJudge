@@ -11,7 +11,7 @@ export const algorithmResults = {
     success: true, loss: 0.61, preference_accuracy: 0.68, training_steps: 12
   },
   'Multi-Turn Editor': {
-    success: true, instructions_processed: 3, edits_completed: 3, success_rate: 93.4, processing_time_ms: 148.3
+    success: true, instructions_processed: 3, edits_completed: 3, success_rate: 100, processing_time_ms: 148.3
   },
   'Core ML Optimizer': {
     success: true, ios_files_generated: 3, apple_silicon: true, neural_engine_support: true, quantization_applied: true,

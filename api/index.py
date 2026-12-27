@@ -154,7 +154,7 @@ def test_multi_turn():
             'success': True,
             'instructions_processed': 3,
             'edits_completed': 3,
-            'success_rate': 93.4,
+            'success_rate': 100,
             'processing_time_ms': 148.3
         }
         return jsonify(response), 200

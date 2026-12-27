@@ -110,7 +110,7 @@ const AlgorithmsPage = () => {
           instructions_processed: 3,
           edits_completed: 3,
           failed_edits: 0,
-          success_rate: 93.4,
+          success_rate: 100,
           average_confidence: 0.88,
           processing_time_ms: 148.3
         }
