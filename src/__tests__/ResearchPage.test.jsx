@@ -55,3 +55,23 @@ test('identifies each publication disclosure by title and reflects its expanded 
   fireEvent.click(expandedButton)
   expect(screen.getByRole('button', { name: `Read More: ${title}` })).toHaveAttribute('aria-expanded', 'false')
 })
+
+test('summary counts distinct researchers across the full bibliography while filtering', () => {
+  render(<ResearchPage />)
+  const papers = publications()
+  const names = papers.flatMap(card => card.querySelector('h3 + div').textContent.split(', '))
+  const researchers = new Set(names).size
+  expect(researchers).toBe(18)
+
+  const checkSummary = () => {
+    expect(screen.getByText('Researchers').previousElementSibling.textContent).toBe(String(researchers))
+    expect(screen.getByText('Publications').previousElementSibling.textContent).toBe(String(papers.length))
+    for (const label of ['Citations', 'Total Citations']) {
+      expect(screen.getByText(label).previousElementSibling.textContent).toBe('785')
+    }
+  }
+  checkSummary()
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Sarah Chen' } })
+  expect(publications()).toHaveLength(1)
+  checkSummary()
+})
