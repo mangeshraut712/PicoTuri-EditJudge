@@ -56,6 +56,11 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(response.json['data_source'], 'demo')
                 self.assertIsInstance(response.json[metric], (int, float))
 
+    def test_multi_turn_demo_rate_matches_completed_instructions(self):
+        demo = self.client.post('/api/test/multi-turn', json={}).json
+        expected = 100 * demo['edits_completed'] / demo['instructions_processed']
+        self.assertAlmostEqual(demo['success_rate'], expected, places=1)
+
     def test_performance_metrics_are_identified_as_simulated(self):
         response = self.client.get('/api/performance/status')
         self.assertEqual(response.status_code, 200)

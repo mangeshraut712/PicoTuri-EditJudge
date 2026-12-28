@@ -206,3 +206,9 @@ test('preserves similarity signs and zeros and omits unreported comparison pairs
   expect(screen.getByText('Embedding model not reported')).toBeInTheDocument()
   expect(screen.getByText('Method: Not reported')).toBeInTheDocument()
 })
+
+test('displays partial session success independently of confidence', () => {
+  show('Multi-Turn Editor', { edits_completed: 2, failed_edits: 1, success_rate: 66.7, average_confidence: 0.88 })
+  expect(screen.getByText('Success').previousElementSibling).toHaveTextContent('66.7%')
+  expect(screen.getByText('Confidence').previousElementSibling).toHaveTextContent('88%')
+})

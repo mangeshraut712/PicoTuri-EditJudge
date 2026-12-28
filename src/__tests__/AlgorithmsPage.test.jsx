@@ -205,3 +205,15 @@ test('shows a failed re-test inside the already open results dialog', async () =
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(card('Quality Scorer').getByRole('button', { name: 'Try Again' })).toHaveFocus()
 })
+
+test('multi-turn example reports the fraction of edits completed separately from confidence', async () => {
+  vi.stubEnv('MODE', 'examples')
+  vi.resetModules()
+  const { default: ExamplesPage } = await import('../pages/AlgorithmsPage')
+  render(<ExamplesPage />)
+  fireEvent.click(card('Multi-Turn Editor').getByRole('button', { name: /View example/ }))
+  const demo = JSON.parse((await screen.findByTestId('result-data')).textContent)
+  expect(demo.edits_completed + demo.failed_edits).toBe(demo.instructions_processed)
+  expect(demo.success_rate).toBeCloseTo(100 * demo.edits_completed / demo.instructions_processed, 1)
+  expect(demo.average_confidence).toBe(0.88)
+})
