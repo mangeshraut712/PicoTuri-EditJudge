@@ -112,6 +112,9 @@ const ResearchPage = () => {
     }
   ]
 
+  const researcherCount = new Set(researchPapers.flatMap(paper => paper.authors)).size
+  const totalCitations = researchPapers.reduce((sum, paper) => sum + paper.citations, 0)
+
   const filteredPapers = researchPapers.filter(paper => {
     const matchesSearch = searchTerm === '' ||
       paper.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -143,9 +146,9 @@ const ResearchPage = () => {
 
             {/* Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-              <StatCard icon={<FileText />} label="Publications" value="6" color="blue" />
-              <StatCard icon={<Users />} label="Researchers" value="12" color="green" />
-              <StatCard icon={<Award />} label="Citations" value="785" color="purple" />
+              <StatCard icon={<FileText />} label="Publications" value={researchPapers.length} color="blue" />
+              <StatCard icon={<Users />} label="Researchers" value={researcherCount} color="green" />
+              <StatCard icon={<Award />} label="Citations" value={totalCitations} color="purple" />
               <StatCard icon={<TrendingUp />} label="Impact" value="High" color="orange" />
             </div>
           </div>
@@ -154,8 +157,8 @@ const ResearchPage = () => {
         {/* Search and Filters */}
         <div className="max-w-6xl mx-auto mb-8">
           <div className="glass rounded-2xl p-6">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1 relative">
+            <div className="flex flex-col gap-4">
+              <div className="relative">
                 <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" aria-hidden="true" />
                 <label htmlFor="publication-search" className="sr-only">Search publications</label>
                 <input
@@ -226,7 +229,7 @@ const ResearchPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <MetricCard
               title="Total Citations"
-              value="785"
+              value={totalCitations}
               subtitle="+67 this month"
               color="blue"
               icon={<Award />}
