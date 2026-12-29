@@ -76,6 +76,12 @@ const Navigation = ({ isOpen, onToggle }) => {
     }
   ]
 
+  const closeDrawer = () => {
+    if (!isOpen) return
+    onToggle(false)
+    toggleRef.current?.focus({ preventScroll: true })
+  }
+
   const isActive = (path) => Boolean(matchPath(path, location.pathname))
 
   return (
@@ -100,7 +106,7 @@ const Navigation = ({ isOpen, onToggle }) => {
         <div className="p-6 pt-20 lg:pt-6 h-full overflow-y-auto">
           {/* Logo and Title */}
           <div className="mb-8">
-            <Link to="/" onClick={() => onToggle(false)} className="block group">
+            <Link to="/" onClick={closeDrawer} className="block group">
               <div className="flex items-center gap-3 mb-2">
                 <div className="p-2 rounded-xl bg-teal-800 group-hover:scale-110 transition-transform duration-300">
                   <Brain className="w-8 h-8 text-white" />
@@ -127,7 +133,7 @@ const Navigation = ({ isOpen, onToggle }) => {
                   key={item.path}
                   to={item.path}
                   aria-current={isActive(item.path) ? 'page' : undefined}
-                  onClick={() => onToggle(false)}
+                  onClick={closeDrawer}
                   className={`block p-4 rounded-xl transition-colors duration-300 group ${
                     isActive(item.path)
                       ? 'bg-teal-900 border border-teal-300/40'

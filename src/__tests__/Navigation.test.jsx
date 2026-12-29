@@ -110,6 +110,24 @@ test('describes demo contents instead of a live backend status', () => {
   expect(screen.queryByText('Port 5001')).not.toBeInTheDocument()
 })
 
+test.each([/Performance/, /PicoTuri/, /Algorithms/])('restores focus after activating %s in the drawer', name => {
+  renderApp()
+  openMenu()
+  const link = screen.getByRole('link', { name })
+  link.focus()
+  fireEvent.click(link)
+  expectClosed()
+  expect(screen.getByRole('button', { name: 'Open navigation menu' })).toHaveFocus()
+})
+
+test('keeps focus on a permanent sidebar link when the drawer is closed', () => {
+  renderApp()
+  const link = screen.getByRole('link', { name: /Performance/ })
+  link.focus()
+  fireEvent.click(link)
+  expect(link).toHaveFocus()
+})
+
 test('closes when navigating to a page or clicking the home logo', () => {
   renderApp()
   openMenu()
