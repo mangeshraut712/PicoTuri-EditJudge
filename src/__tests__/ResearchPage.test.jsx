@@ -75,3 +75,19 @@ test('summary counts distinct researchers across the full bibliography while fil
   expect(publications()).toHaveLength(1)
   checkSummary()
 })
+
+test('matches pasted publication text without changing the input or category', () => {
+  render(<ResearchPage />)
+  const search = screen.getByRole('searchbox', { name: 'Search publications' })
+  fireEvent.click(screen.getByRole('button', { name: 'Quality Assessment' }))
+
+  for (const query of ['  Multi-Modal   Image ', 'Sarah\u00a0Chen', ' ResNet ']) {
+    fireEvent.change(search, { target: { value: query } })
+    expect(search).toHaveValue(query)
+    expect(publications()).toHaveLength(1)
+    expect(screen.getByRole('heading', { name: /Multi-Modal Image Editing/ })).toBeInTheDocument()
+  }
+
+  fireEvent.change(search, { target: { value: '   ' } })
+  expect(publications()).toHaveLength(2)
+})
