@@ -8,6 +8,8 @@ const tones = {
   orange: { text: 'text-orange-400', background: 'bg-orange-500/20' },
 }
 
+const normalizeSearch = text => text.trim().replace(/\s+/g, ' ').toLowerCase()
+
 const ResearchPage = () => {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [searchTerm, setSearchTerm] = useState('')
@@ -115,11 +117,10 @@ const ResearchPage = () => {
   const researcherCount = new Set(researchPapers.flatMap(paper => paper.authors)).size
   const totalCitations = researchPapers.reduce((sum, paper) => sum + paper.citations, 0)
 
+  const query = normalizeSearch(searchTerm)
   const filteredPapers = researchPapers.filter(paper => {
-    const matchesSearch = searchTerm === '' ||
-      paper.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      paper.authors.some(author => author.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      paper.keywords.some(keyword => keyword.toLowerCase().includes(searchTerm.toLowerCase()))
+    const matchesSearch = !query || [paper.title, ...paper.authors, ...paper.keywords]
+      .some(field => normalizeSearch(field).includes(query))
 
     const matchesCategory = selectedCategory === 'all' || paper.category === selectedCategory
 
